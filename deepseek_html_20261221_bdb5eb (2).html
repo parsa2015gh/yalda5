@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎉 بازی یلدایی خانوادگی 🎉</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;700;900&display=swap" rel="stylesheet">
+<style>
+  @font-face {
+    font-family: 'B Nazanin';
+    src: local('B Nazanin'), local('BNazanin');
+  }
+  @font-face {
+    font-family: 'B Koodak';
+    src: local('B Koodak'), local('BKoodak');
+  }
+  :root {
+    --bg-dark: #0f0a1e;
+    --bg-mid: #1a0f2e;
+    --accent: #c0392b;
+    --gold: #f39c12;
+    --gold-light: #ffd700;
+    --pomegranate: #a91d3a;
+    --melon: #2ecc71;
+    --cream: #fdf6e3;
+    --card: rgba(30, 15, 50, 0.85);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background: radial-gradient(ellipse at top, #2a1445 0%, var(--bg-dark) 60%);
+    color: var(--cream);
+    font-family: 'Vazirmatn', 'B Nazanin', Tahoma, sans-serif;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 16px;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      radial-gradient(2px 2px at 20% 30%, rgba(255,215,0,0.5), transparent),
+      radial-gradient(2px 2px at 80% 20%, rgba(255,215,0,0.4), transparent),
+      radial-gradient(1px 1px at 50% 70%, rgba(255,215,0,0.6), transparent),
+      radial-gradient(1px 1px at 10% 80%, rgba(255,215,0,0.3), transparent),
+      radial-gradient(2px 2px at 90% 60%, rgba(255,215,0,0.4), transparent);
+    pointer-events: none;
+    z-index: 0;
+    animation: twinkle 4s infinite alternate;
+  }
+  @keyframes twinkle { from { opacity: 0.4; } to { opacity: 0.9; } }
+
+  .container { position: relative; z-index: 1; width: 100%; max-width: 620px; }
+
+  h1.title {
+    text-align: center;
+    font-family: 'B Koodak', 'Vazirmatn', sans-serif;
+    font-size: clamp(1.4rem, 4vw, 2.2rem);
+    background: linear-gradient(90deg, var(--gold-light), var(--pomegranate), var(--gold));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 4px;
+    text-shadow: 0 0 20px rgba(243,156,18,0.25);
+  }
+  .subtitle {
+    text-align: center; font-size: 0.85rem; opacity: 0.75;
+    margin-bottom: 12px; font-family: 'B Nazanin', sans-serif;
+  }
+
+  .progress-bar {
+    display: flex; gap: 4px; justify-content: center; margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,215,0,0.25);
+    transition: all 0.3s;
+  }
+  .dot.done { background: var(--gold); box-shadow: 0 0 8px var(--gold); border-color: var(--gold); }
+  .dot.active { background: var(--pomegranate); box-shadow: 0 0 10px var(--pomegranate); transform: scale(1.3); }
+
+  .stage-info {
+    text-align: center; margin-bottom: 12px;
+    font-family: 'B Nazanin', sans-serif; font-size: 1rem;
+  }
+  .stage-info .badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--pomegranate), var(--accent));
+    padding: 4px 14px; border-radius: 20px; font-weight: 700;
+    box-shadow: 0 4px 12px rgba(169,29,58,0.4);
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid rgba(243,156,18,0.25);
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.06);
+    backdrop-filter: blur(6px);
+    margin-bottom: 12px;
+  }
+
+  /* ==== NAV ==== */
+  .nav-bar {
+    display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .nav-btn {
+    font-family: 'B Koodak', 'Vazirmatn', sans-serif;
+    font-size: 0.88rem; font-weight: 700;
+    padding: 8px 16px; border-radius: 12px; cursor: pointer;
+    border: 1.5px solid rgba(243,156,18,0.4);
+    background: rgba(255,255,255,0.06);
+    color: var(--cream);
+    transition: all 0.2s;
+  }
+  .nav-btn:hover {
+    background: rgba(243,156,18,0.18);
+    border-color: var(--gold);
+    transform: translateY(-2px);
+  }
+  .nav-btn.active {
+    background: linear-gradient(135deg, var(--pomegranate), var(--accent));
+    border-color: var(--pomegranate);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(169,29,58,0.5);
+  }
+  .nav-btn.final:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    transform: none;
+    background: rgba(255,255,255,0.04);
+    border-color: rgba(255,255,255,0.15);
+  }
+
+  /* ===== WORDLE ===== */
+  .wordle-grid { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+  .wordle-row { display: flex; gap: 6px; direction: rtl; }
+  .cell {
+    width: clamp(38px, 11vw, 58px); height: clamp(38px, 11vw, 58px);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'B Koodak', 'Vazirmatn', sans-serif;
+    font-size: clamp(1.1rem, 3vw, 1.6rem); font-weight: 700;
+    border: 2px solid rgba(255,255,255,0.12);
+    border-radius: 10px;
+    background: rgba(255,255,255,0.04);
+    color: var(--cream);
+    transition: all 0.25s;
+  }
+  .cell.correct { background: var(--melon); border-color: var(--melon); color: #0a2e14; box-shadow: 0 0 12px rgba(46,204,113,0.5); }
+  .cell.present { background: var(--gold); border-color: var(--gold); color: #3a2600; box-shadow: 0 0 12px rgba(243,156,18,0.5); }
+  .cell.absent  { background: #3a3a44; border-color: #3a3a44; color: #aaa; }
+
+  .keyboard { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; align-items: center; }
+  .key-row { display: flex; gap: 5px; direction: rtl; justify-content: center; flex-wrap: wrap; }
+  .key {
+    font-family: 'B Koodak', 'Vazirmatn', sans-serif;
+    min-width: clamp(28px, 7vw, 40px); height: 40px;
+    padding: 0 6px;
+    border-radius: 8px; border: none;
+    background: rgba(255,255,255,0.1);
+    color: var(--cream); font-size: 1rem; font-weight: 700;
+    cursor: pointer; transition: all 0.15s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .key:hover { background: rgba(255,255,255,0.22); transform: translateY(-1px); }
+  .key:active { transform: scale(0.95); }
+  .key.correct { background: var(--melon); color: #0a2e14; }
+  .key.present { background: var(--gold); color: #3a2600; }
+  .key.absent  { background: #2a2a34; color: #666; }
+  .key.wide { min-width: 70px; background: var(--pomegranate); }
+  .key.wide:hover { background: var(--accent); }
+
+  /* ===== ORDERING ===== */
+  .order-area { display: flex; flex-direction: column; gap: 14px; align-items: center; }
+  .order-items {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 10px; width: 100%;
+  }
+  .order-item {
+    background: rgba(255,255,255,0.06);
+    border: 2px solid rgba(243,156,18,0.3);
+    border-radius: 14px; padding: 12px 8px;
+    text-align: center; cursor: pointer;
+    transition: all 0.2s; font-family: 'B Nazanin', sans-serif;
+    font-size: 0.95rem; user-select: none;
+  }
+  .order-item:hover { transform: translateY(-3px); border-color: var(--gold); box-shadow: 0 6px 18px rgba(243,156,18,0.25); }
+  .order-item.selected { border-color: var(--pomegranate); background: rgba(169,29,58,0.25); box-shadow: 0 0 14px rgba(169,29,58,0.5); }
+  .order-item .emoji { font-size: 1.8rem; display: block; margin-bottom: 4px; }
+
+  .order-slots { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .slot {
+    width: 60px; height: 60px; border-radius: 12px;
+    border: 2px dashed rgba(243,156,18,0.4);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem; background: rgba(0,0,0,0.2);
+    transition: all 0.2s; cursor: pointer;
+    color: rgba(255,255,255,0.35);
+    font-family: 'B Koodak', sans-serif;
+  }
+  .slot.filled {
+    border-style: solid; border-color: var(--melon);
+    background: rgba(46,204,113,0.15);
+    font-size: 1.6rem; color: var(--cream);
+  }
+  .slot.target { border-color: var(--gold); box-shadow: 0 0 14px rgba(243,156,18,0.5); }
+
+  /* ===== QUIZ ===== */
+  .question {
+    font-family: 'B Nazanin', 'Vazirmatn', sans-serif;
+    font-size: 1.15rem; line-height: 1.8; margin-bottom: 14px;
+    text-align: center;
+  }
+  .options { display: flex; flex-direction: column; gap: 9px; }
+  .option {
+    background: rgba(255,255,255,0.07);
+    border: 1.5px solid rgba(243,156,18,0.25);
+    border-radius: 12px; padding: 12px 16px;
+    cursor: pointer; font-family: 'B Nazanin', sans-serif;
+    font-size: 1rem; transition: all 0.2s; text-align: right;
+  }
+  .option:hover { background: rgba(243,156,18,0.15); border-color: var(--gold); transform: translateX(-4px); }
+  .option.correct { background: rgba(46,204,113,0.25); border-color: var(--melon); color: #d4ffd4; }
+  .option.wrong { background: rgba(192,57,43,0.3); border-color: var(--accent); color: #ffd4d4; }
+  .option.disabled { pointer-events: none; opacity: 0.7; }
+
+  .feedback {
+    text-align: center; margin-top: 12px; font-family: 'B Koodak', sans-serif;
+    font-size: 1rem; min-height: 24px; font-weight: 700;
+  }
+  .feedback.ok { color: var(--melon); }
+  .feedback.no { color: var(--accent); }
+
+  .btn {
+    display: block; margin: 14px auto 0;
+    background: linear-gradient(135deg, var(--pomegranate), var(--accent));
+    color: #fff; border: none; border-radius: 12px;
+    padding: 12px 32px; font-family: 'B Koodak', sans-serif;
+    font-size: 1.05rem; font-weight: 700; cursor: pointer;
+    box-shadow: 0 6px 20px rgba(169,29,58,0.45);
+    transition: all 0.2s;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(169,29,58,0.6); }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; box-shadow: none; }
+  .btn.gold { background: linear-gradient(135deg, var(--gold), #e67e22); box-shadow: 0 6px 20px rgba(243,156,18,0.45); color: #2a1a00; }
+
+  .score-badge {
+    position: fixed; top: 12px; left: 12px; z-index: 10;
+    background: rgba(30,15,50,0.9);
+    border: 1px solid var(--gold); border-radius: 12px;
+    padding: 6px 14px; font-family: 'B Koodak', sans-serif;
+    font-size: 0.95rem; color: var(--gold-light);
+    box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+  }
+
+  .end-screen { text-align: center; padding: 24px 12px; }
+  .end-screen h2 {
+    font-family: 'B Koodak', sans-serif; font-size: 1.8rem;
+    background: linear-gradient(90deg, var(--gold-light), var(--pomegranate));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    margin-bottom: 10px;
+  }
+  .end-screen p { font-family: 'B Nazanin', sans-serif; font-size: 1.1rem; margin-bottom: 16px; }
+  .stars { font-size: 2.2rem; letter-spacing: 6px; margin-bottom: 14px; }
+
+  .hint { font-size: 0.8rem; opacity: 0.6; text-align: center; margin-top: 8px; font-family: 'B Nazanin', sans-serif; }
+
+  .confetti {
+    position: fixed; width: 10px; height: 10px; top: -10px; z-index: 999;
+    pointer-events: none; animation: fall linear forwards;
+  }
+  @keyframes fall {
+    to { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+  }
+
+  @media (max-width: 480px) {
+    .order-item { font-size: 0.8rem; padding: 10px 4px; }
+    .slot { width: 48px; height: 48px; font-size: 1.3rem; }
+  }
+</style>
+</head>
+<body>
+<div class="score-badge">⭐ امتیاز: <span id="score">0</span></div>
+<div class="container">
+  <h1 class="title">🌙 شب یلدا مبارک 🍉</h1>
+  <div class="subtitle">بازی خانوادگی • ۱۳ مرحله وردل • ۱ مرحله چیدمان • ۲۷ مرحله اطلاعات عمومی</div>
+  <div class="progress-bar" id="progressBar"></div>
+  <div class="stage-info">
+    <span class="badge" id="stageBadge">مرحله ۱ از ۴۱</span>
+  </div>
+
+  <!-- ==== NAV ==== -->
+  <div class="nav-bar" id="navBar">
+    <button class="nav-btn" data-target="wordle">🔤 وردل</button>
+    <button class="nav-btn" data-target="order">🎯 چیدمان</button>
+    <button class="nav-btn" data-target="quiz">❓ اطلاعات عمومی</button>
+    <button class="nav-btn final" id="navFinalBtn" data-target="final" disabled>🎊 پایان بازی</button>
+  </div>
+
+  <div class="card" id="gameArea"></div>
+  <div class="feedback" id="feedback"></div>
+</div>
+
+<script>
+/* ============================================================
+   DATA
+   ============================================================ */
+const WORDLE_WORDS = [
+  { word: 'یلدا',   hint: 'بلندترین شب سال' },
+  { word: 'انار',   hint: 'میوه سرخ شب یلدا' },
+  { word: 'هندوانه', hint: 'میوه بزرگ تابستانی که در یلدا هم هست' },
+  { word: 'شعر',    hint: 'حافظ و سعدی در یلدا می‌خوانند' },
+  { word: 'دیوان',  hint: 'کتاب حافظ' },
+  { word: 'کرسی',   hint: 'وسیله گرمایش سنتی' },
+  { word: 'آجیل',   hint: 'تنقلات شب یلدا' },
+  { word: 'شمع',    hint: 'روشنایی شب چله' },
+  { word: 'چله',    hint: 'نام دیگر شب یلدا' },
+  { word: 'زمستان', hint: 'فصل بعد از یلدا' },
+  { word: 'خانواده', hint: 'جمع دور هم در یلدا' },
+  { word: 'فال',    hint: 'با دیوان حافظ می‌گیرند' },
+  { word: 'مهمانی', hint: 'جشن و دورهمی' }
+];
+
+const QUIZ_QUESTIONS = [
+  { q: 'شب یلدا در چه فصلی است؟', options: ['بهار', 'تابستان', 'پاییز', 'زمستان'], correct: 3 },
+  { q: 'یلدا چه شبی است؟', options: ['کوتاه‌ترین شب سال', 'بلندترین شب سال', 'بلندترین روز سال', 'کوتاه‌ترین روز سال'], correct: 1 },
+  { q: 'مهم‌ترین میوه شب یلدا کدام است؟', options: ['سیب', 'پرتقال', 'انار', 'موز'], correct: 2 },
+  { q: 'در شب یلدا معمولاً چه چیزی می‌خوانند؟', options: ['قرآن', 'شعر حافظ', 'روزنامه', 'داستان کودک'], correct: 1 },
+  { q: 'نام دیگر شب یلدا چیست؟', options: ['شب چله', 'شب عید', 'شب نوروز', 'شب قدر'], correct: 0 },
+  { q: 'یلدا معمولاً در کدام ماه تقویم ایرانی است؟', options: ['مهر', 'آبان', 'آذر', 'دی'], correct: 2 },
+  { q: 'کرسی چیست؟', options: ['نوعی غذا', 'وسیله گرمایش سنتی', 'نوعی شعر', 'نوعی بازی'], correct: 1 },
+  { q: 'کدام‌یک از تنقلات شب یلدا است؟', options: ['پفک', 'آجیل', 'چیپس', 'بستنی'], correct: 1 },
+  { q: 'شب یلدا چند ساعت طولانی‌تر از شب‌های دیگر است؟', options: ['حدود ۱ ساعت', 'حدود ۱۰ ساعت', 'حدود ۵ ساعت', 'تفاوتی ندارد'], correct: 0 },
+  { q: 'هندوانه در شب یلدا نماد چیست؟', options: ['سردی زمستان', 'گرمای تابستان', 'برف', 'باران'], correct: 1 },
+  { q: 'فال حافظ در شب یلدا با چه چیزی گرفته می‌شود؟', options: ['دیوان حافظ', 'قرآن', 'کتاب ریاضی', 'دفتر خاطرات'], correct: 0 },
+  { q: 'انار نماد چیست؟', options: ['برکت و باروری', 'سردی', 'غم', 'خواب'], correct: 0 },
+  { q: 'یلدا در کدام کشورها جشن گرفته می‌شود؟', options: ['فقط ایران', 'ایران و افغانستان', 'فقط ترکیه', 'فقط عراق'], correct: 1 },
+  { q: 'شب یلدا چقدر قدمت دارد؟', options: ['۱۰۰ سال', '۵۰۰ سال', 'بیش از ۵۰۰۰ سال', '۵۰ سال'], correct: 2 },
+  { q: 'کدام شاعر بیشتر در شب یلدا خوانده می‌شود؟', options: ['فردوسی', 'حافظ', 'مولوی', 'سعدی'], correct: 1 },
+  { q: 'در شب یلدا چه غذایی رایج است؟', options: ['آش رشته', 'قورمه سبزی', 'فسنجان', 'کباب'], correct: 0 },
+  { q: 'یلدا از کدام زبان گرفته شده است؟', options: ['عربی', 'سریانی', 'فارسی', 'ترکی'], correct: 1 },
+  { q: 'معنی واژه یلدا چیست؟', options: ['تولد', 'زایش', 'مرگ', 'خواب'], correct: 1 },
+  { q: 'بعد از شب یلدا چه فصلی شروع می‌شود؟', options: ['بهار', 'تابستان', 'پاییز', 'زمستان'], correct: 3 },
+  { q: 'کدام‌یک نماد شب یلدا نیست؟', options: ['انار', 'هندوانه', 'آجیل', 'تخم‌مرغ رنگی'], correct: 3 },
+  { q: 'در شب یلدا خانواده‌ها چه می‌کنند؟', options: ['دور هم جمع می‌شوند', 'به مسافرت می‌روند', 'می‌خوابند', 'کار می‌کنند'], correct: 0 },
+  { q: 'شمع در شب یلدا نماد چیست؟', options: ['تاریکی', 'روشنایی و امید', 'سرما', 'باران'], correct: 1 },
+  { q: 'کدام‌یک از آجیل‌های شب یلدا است؟', options: ['بادام', 'پسته', 'گردو', 'همه موارد'], correct: 3 },
+  { q: 'یلدا چه زمانی جشن گرفته می‌شود؟', options: ['اول بهار', 'آخر پاییز', 'وسط تابستان', 'اول زمستان'], correct: 1 },
+  { q: 'در شب یلدا چه داستانی نقل می‌شود؟', options: ['داستان‌های شاهنامه', 'داستان‌های علمی', 'اخبار', 'داستان‌های ترسناک'], correct: 0 },
+  { q: 'کدام میوه در شب یلدا نماد شادی است؟', options: ['انار', 'لیمو', 'پیاز', 'سیب‌زمینی'], correct: 0 },
+  { q: 'جشن یلدا در تقویم رسمی ایران چه جایگاهی دارد؟', options: ['تعطیل رسمی است', 'جشن ملی است', 'روز عادی است', 'جشن مذهبی است'], correct: 1 }
+];
+
+const ORDER_ITEMS = [
+  { id: 'pomegranate', emoji: '🍎', name: 'انار' },
+  { id: 'melon',       emoji: '🍉', name: 'هندوانه' },
+  { id: 'nuts',        emoji: '🥜', name: 'آجیل' },
+  { id: 'candle',      emoji: '🕯️', name: 'شمع' },
+  { id: 'book',        emoji: '📖', name: 'دیوان حافظ' },
+  { id: 'blanket',     emoji: '🧣', name: 'کرسی' }
+];
+const CORRECT_ORDER = ['candle', 'book', 'blanket', 'pomegranate', 'melon', 'nuts'];
+
+/* ============================================================
+   STATE
+   ============================================================ */
+const TOTAL_STAGES = 13 + 1 + 27; // 41
+let currentStage = 0;
+let score = 0;
+
+// ==== NAV ==== progress tracking
+// مراحل حل‌شده (index stage) — برای باز کردن بخش پایانی
+const solvedStages = new Set();
+
+let wordleTarget = '';
+let wordleHint = '';
+let wordleGuesses = [];
+let wordleCurrent = '';
+let wordleAttempts = 6;
+let wordleLocked = false;
+
+let orderItemsShuffled = [];
+let orderSelected = [];
+let orderPlaced = new Array(6).fill(null);
+
+let quizAnswered = false;
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const gameArea = $('gameArea');
+const feedbackEl = $('feedback');
+const stageBadge = $('stageBadge');
+const progressBar = $('progressBar');
+const scoreEl = $('score');
+
+function updateScore(n) {
+  score += n;
+  scoreEl.textContent = score;
+}
+
+function renderProgress() {
+  progressBar.innerHTML = '';
+  for (let i = 0; i < TOTAL_STAGES; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (solvedStages.has(i) ? ' done' : i === currentStage ? ' active' : '');
+    progressBar.appendChild(d);
+  }
+}
+
+function setStageBadge(text) { stageBadge.textContent = text; }
+
+function confetti() {
+  const colors = ['#f39c12', '#c0392b', '#2ecc71', '#ffd700', '#a91d3a', '#ffffff'];
+  for (let i = 0; i < 60; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+    c.style.animationDuration = (1.5 + Math.random() * 1.5) + 's';
+    c.style.animationDelay = (Math.random() * 0.4) + 's';
+    c.style.width = c.style.height = (6 + Math.random() * 8) + 'px';
+    c.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 3500);
+  }
+}
+
+function showFeedback(text, ok) {
+  feedbackEl.textContent = text;
+  feedbackEl.className = 'feedback ' + (ok ? 'ok' : 'no');
+}
+
+function clearFeedback() {
+  feedbackEl.textContent = '';
+  feedbackEl.className = 'feedback';
+}
+
+function normalizePersian(str) {
+  return str
+    .replace(/ي/g, 'ی')
+    .replace(/ك/g, 'ک')
+    .replace(/[\u064B-\u0652]/g, '')
+    .replace(/\u200c/g, '')
+    .trim();
+}
+
+function lettersEqual(a, b) {
+  return normalizePersian(a) === normalizePersian(b);
+}
+
+/* ============================================================
+   ==== NAV ====  (بخش ناوبری/اسکیپ)
+   ============================================================ */
+function updateFinalButton() {
+  const btn = $('navFinalBtn');
+  if (!btn) return;
+  const allSolved = solvedStages.size >= TOTAL_STAGES;
+  btn.disabled = !allSolved;
+}
+
+function setActiveNav(target) {
+  document.querySelectorAll('.nav-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.target === target);
+  });
+}
+
+function bindNav() {
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.target;
+      if (btn.disabled) return;
+
+      if (target === 'wordle') {
+        // برو به اولین مرحله وردل حل‌نشده (یا ۰)
+        const next = findNextUnsolved(0, 13);
+        startStage(next);
+      } else if (target === 'order') {
+        startStage(13);
+      } else if (target === 'quiz') {
+        const next = findNextUnsolved(14, TOTAL_STAGES);
+        startStage(next);
+      } else if (target === 'final') {
+        // فقط اگر همه حل شده باشد
+        if (solvedStages.size >= TOTAL_STAGES) {
+          showEndScreen();
+        }
+      }
+    });
+  });
+}
+
+function findNextUnsolved(start, end) {
+  for (let i = start; i < end; i++) {
+    if (!solvedStages.has(i)) return i;
+  }
+  return start; // همه حل شده → برگرد به اول بخش
+}
+
+// ==== NAV ==== markSolved
+function markSolved(idx) {
+  solvedStages.add(idx);
+  renderProgress();
+  updateFinalButton();
+}
+
+/* ============================================================
+   STAGE ROUTER
+   ============================================================ */
+function startStage(idx) {
+  if (idx >= TOTAL_STAGES) {
+    // اگر از مسیر عادی به پایان رسیدیم، بخش پایانی باز می‌شود
+    if (solvedStages.size >= TOTAL_STAGES) {
+      showEndScreen();
+    } else {
+      // اگر همه حل نشده، به اولین حل‌نشده برو
+      const next = findNextUnsolved(0, TOTAL_STAGES);
+      startStage(next);
+    }
+    return;
+  }
+  currentStage = idx;
+  clearFeedback();
+  renderProgress();
+
+  // ==== NAV ==== highlight active section
+  if (idx < 13) setActiveNav('wordle');
+  else if (idx === 13) setActiveNav('order');
+  else setActiveNav('quiz');
+
+  if (idx < 13) {
+    startWordle(idx);
+  } else if (idx === 13) {
+    startOrder();
+  } else {
+    startQuiz(idx - 14);
+  }
+}
+
+/* ============================================================
+   WORDLE
+   ============================================================ */
+function startWordle(idx) {
+  const entry = WORDLE_WORDS[idx];
+  wordleTarget = normalizePersian(entry.word);
+  wordleHint = entry.hint;
+  wordleGuesses = [];
+  wordleCurrent = '';
+  wordleLocked = false;
+  wordleAttempts = 6;
+
+  setStageBadge(`مرحله ${idx + 1} از ${TOTAL_STAGES} • وردل`);
+  gameArea.innerHTML = `
+    <div style="text-align:center; margin-bottom:10px; font-family:'B Nazanin',sans-serif; font-size:0.95rem; opacity:0.85;">
+      💡 راهنما: ${wordleHint}
+    </div>
+    <div class="wordle-grid" id="wordleGrid"></div>
+    <div class="keyboard" id="keyboard"></div>
+    <div class="hint">کلمه را حدس بزنید (۶ تلاش)</div>
+  `;
+
+  renderWordleGrid();
+  renderKeyboard();
+}
+
+function renderWordleGrid() {
+  const grid = $('wordleGrid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  const len = wordleTarget.length;
+
+  for (let r = 0; r < wordleAttempts; r++) {
+    const row = document.createElement('div');
+    row.className = 'wordle-row';
+    const guess = wordleGuesses[r];
+    for (let c = 0; c < len; c++) {
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      if (guess) {
+        cell.textContent = guess[c] || '';
+        cell.classList.add(evaluateLetter(guess, c));
+      } else if (r === wordleGuesses.length) {
+        cell.textContent = wordleCurrent[c] || '';
+      }
+      row.appendChild(cell);
+    }
+    grid.appendChild(row);
+  }
+}
+
+function evaluateLetter(guess, idx) {
+  const target = wordleTarget.split('');
+  const g = guess.split('');
+  const result = new Array(g.length).fill('absent');
+  const targetUsed = new Array(target.length).fill(false);
+
+  for (let i = 0; i < g.length; i++) {
+    if (lettersEqual(g[i], target[i])) {
+      result[i] = 'correct';
+      targetUsed[i] = true;
+    }
+  }
+  for (let i = 0; i < g.length; i++) {
+    if (result[i] === 'correct') continue;
+    for (let j = 0; j < target.length; j++) {
+      if (!targetUsed[j] && lettersEqual(g[i], target[j])) {
+        result[i] = 'present';
+        targetUsed[j] = true;
+        break;
+      }
+    }
+  }
+  return result[idx] || 'absent';
+}
+
+const PERSIAN_LETTERS = [
+  ['ض','ص','ث','ق','ف','غ','ع','ه'],
+  ['خ','ح','ج','چ','ش','س','ی','ب'],
+  ['ل','ا','ت','ن','م','ک','گ','و'],
+  ['پ','د','ر','ز','ژ','آ','ء']
+];
+
+function renderKeyboard() {
+  const kb = $('keyboard');
+  if (!kb) return;
+  kb.innerHTML = '';
+
+  const letterStatus = {};
+  wordleGuesses.forEach(g => {
+    for (let i = 0; i < g.length; i++) {
+      const st = evaluateLetter(g, i);
+      const l = g[i];
+      if (st === 'correct') letterStatus[l] = 'correct';
+      else if (st === 'present' && letterStatus[l] !== 'correct') letterStatus[l] = 'present';
+      else if (st === 'absent' && !letterStatus[l]) letterStatus[l] = 'absent';
+    }
+  });
+
+  PERSIAN_LETTERS.forEach(rowArr => {
+    const row = document.createElement('div');
+    row.className = 'key-row';
+    rowArr.forEach(letter => {
+      const k = document.createElement('button');
+      k.className = 'key';
+      k.textContent = letter;
+      if (letterStatus[letter]) k.classList.add(letterStatus[letter]);
+      k.onclick = () => wordleInput(letter);
+      row.appendChild(k);
+    });
+    kb.appendChild(row);
+  });
+
+  const lastRow = document.createElement('div');
+  lastRow.className = 'key-row';
+
+  const enterBtn = document.createElement('button');
+  enterBtn.className = 'key wide';
+  enterBtn.textContent = 'ثبت';
+  enterBtn.onclick = wordleSubmit;
+  lastRow.appendChild(enterBtn);
+
+  const delBtn = document.createElement('button');
+  delBtn.className = 'key wide';
+  delBtn.textContent = 'حذف';
+  delBtn.onclick = wordleDelete;
+  lastRow.appendChild(delBtn);
+
+  kb.appendChild(lastRow);
+}
+
+function wordleInput(letter) {
+  if (wordleLocked) return;
+  const len = wordleTarget.length;
+  if (wordleCurrent.length >= len) return;
+  wordleCurrent += letter;
+  renderWordleGrid();
+}
+
+function wordleDelete() {
+  if (wordleLocked) return;
+  wordleCurrent = wordleCurrent.slice(0, -1);
+  renderWordleGrid();
+}
+
+function wordleSubmit() {
+  if (wordleLocked) return;
+  const len = wordleTarget.length;
+  if (wordleCurrent.length !== len) {
+    showFeedback(`کلمه باید ${len} حرف باشد`, false);
+    return;
+  }
+  wordleGuesses.push(wordleCurrent);
+  const isCorrect = lettersEqual(wordleCurrent, wordleTarget);
+  const attemptNum = wordleGuesses.length;
+
+  wordleCurrent = '';
+  renderWordleGrid();
+  renderKeyboard();
+
+  if (isCorrect) {
+    wordleLocked = true;
+    const pts = (wordleAttempts - attemptNum + 1) * 10;
+    updateScore(pts);
+    markSolved(currentStage); // ==== NAV ====
+    showFeedback(`🎉 آفرین! کلمه «${wordleTarget}» را در ${attemptNum} تلاش حدس زدی (+${pts} امتیاز)`, true);
+    confetti();
+    setTimeout(() => startStage(currentStage + 1), 2000);
+  } else if (attemptNum >= wordleAttempts) {
+    wordleLocked = true;
+    markSolved(currentStage); // ==== NAV ==== (حتی با باخت، مرحله تمام شده)
+    showFeedback(`😢 متأسفانه! کلمه درست «${wordleTarget}» بود.`, false);
+    setTimeout(() => startStage(currentStage + 1), 2200);
+  } else {
+    showFeedback(`تلاش ${attemptNum} از ${wordleAttempts}`, false);
+  }
+}
+
+/* ============================================================
+   ORDERING STAGE (FIXED)
+   ============================================================ */
+function startOrder() {
+  setStageBadge(`مرحله ۱۴ از ${TOTAL_STAGES} • چیدمان یلدا`);
+  orderSelected = [];
+  orderPlaced = new Array(6).fill(null);
+  orderItemsShuffled = [...ORDER_ITEMS].sort(() => Math.random() - 0.5);
+
+  gameArea.innerHTML = `
+    <div style="text-align:center; margin-bottom:12px; font-family:'B Nazanin',sans-serif;">
+      🎯 اقلام شب یلدا را به ترتیب درست بچینید<br>
+      <small style="opacity:0.7">روی آیتم کلیک کنید تا انتخاب شود، سپس روی جایگاه خالی کلیک کنید</small>
+    </div>
+    <div class="order-area">
+      <div class="order-slots" id="orderSlots"></div>
+      <div class="order-items" id="orderItems"></div>
+      <button class="btn" id="orderSubmitBtn" disabled>ثبت چیدمان</button>
+    </div>
+  `;
+
+  const slotsContainer = $('orderSlots');
+  for (let i = 0; i < 6; i++) {
+    const slot = document.createElement('div');
+    slot.className = 'slot';
+    slot.dataset.index = i;
+    slot.addEventListener('click', () => onSlotClick(i));
+    slotsContainer.appendChild(slot);
+  }
+
+  renderOrderItemsPool();
+  $('orderSubmitBtn').addEventListener('click', submitOrder);
+  refreshOrderUI();
+}
+
+function renderOrderItemsPool() {
+  const container = $('orderItems');
+  container.innerHTML = '';
+  orderItemsShuffled.forEach(item => {
+    if (orderPlaced.includes(item.id)) return;
+    const div = document.createElement('div');
+    div.className = 'order-item' + (orderSelected.includes(item.id) ? ' selected' : '');
+    div.dataset.id = item.id;
+    div.innerHTML = `<span class="emoji">${item.emoji}</span><span>${item.name}</span>`;
+    div.addEventListener('click', () => onItemClick(item.id));
+    container.appendChild(div);
+  });
+}
+
+function onItemClick(itemId) {
+  if (orderSelected.includes(itemId)) {
+    orderSelected = orderSelected.filter(x => x !== itemId);
+  } else {
+    orderSelected = [itemId];
+  }
+  refreshOrderUI();
+}
+
+function onSlotClick(slotIndex) {
+  if (orderPlaced[slotIndex]) {
+    orderPlaced[slotIndex] = null;
+    refreshOrderUI();
+    return;
+  }
+  if (orderSelected.length > 0) {
+    const itemId = orderSelected[0];
+    for (let i = 0; i < orderPlaced.length; i++) {
+      if (orderPlaced[i] === itemId) orderPlaced[i] = null;
+    }
+    orderPlaced[slotIndex] = itemId;
+    orderSelected = [];
+    refreshOrderUI();
+  } else {
+    showFeedback('اول یک آیتم را انتخاب کنید', false);
+  }
+}
+
+function refreshOrderUI() {
+  const slots = document.querySelectorAll('#orderSlots .slot');
+  slots.forEach((slotEl, i) => {
+    const itemId = orderPlaced[i];
+    if (itemId) {
+      const item = ORDER_ITEMS.find(x => x.id === itemId);
+      slotEl.textContent = item.emoji;
+      slotEl.classList.add('filled');
+    } else {
+      slotEl.textContent = i + 1;
+      slotEl.classList.remove('filled');
+    }
+    if (!itemId && orderSelected.length > 0) slotEl.classList.add('target');
+    else slotEl.classList.remove('target');
+  });
+
+  renderOrderItemsPool();
+  const btn = $('orderSubmitBtn');
+  const allFilled = orderPlaced.every(Boolean);
+  btn.disabled = !allFilled;
+}
+
+function submitOrder() {
+  const btn = $('orderSubmitBtn');
+  if (btn) btn.disabled = true;
+
+  const correct = orderPlaced.every((id, i) => id === CORRECT_ORDER[i]);
+  if (correct) {
+    updateScore(50);
+    showFeedback('🎉 عالی! ترتیب کاملاً درست بود! (+۵۰ امتیاز)', true);
+    confetti();
+  } else {
+    let matches = 0;
+    orderPlaced.forEach((id, i) => { if (id === CORRECT_ORDER[i]) matches++; });
+    const pts = matches * 5;
+    updateScore(pts);
+    showFeedback(`نزدیک بود! ${matches} مورد درست بود (+${pts} امتیاز)`, matches >= 3);
+  }
+  markSolved(currentStage); // ==== NAV ====
+  setTimeout(() => startStage(currentStage + 1), 2200);
+}
+
+/* ============================================================
+   QUIZ
+   ============================================================ */
+function startQuiz(qIdx) {
+  quizAnswered = false;
+  const item = QUIZ_QUESTIONS[qIdx];
+  setStageBadge(`مرحله ${qIdx + 15} از ${TOTAL_STAGES} • اطلاعات عمومی`);
+
+  gameArea.innerHTML = `
+    <div class="question">❓ ${item.q}</div>
+    <div class="options" id="quizOptions"></div>
+  `;
+
+  const opts = $('quizOptions');
+  item.options.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'option';
+    div.textContent = opt;
+    div.onclick = () => answerQuiz(i, item.correct, opts);
+    opts.appendChild(div);
+  });
+}
+
+function answerQuiz(selected, correct, optsEl) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+
+  const children = optsEl.children;
+  for (let i = 0; i < children.length; i++) {
+    children[i].classList.add('disabled');
+    if (i === correct) children[i].classList.add('correct');
+    if (i === selected && selected !== correct) children[i].classList.add('wrong');
+  }
+
+  if (selected === correct) {
+    updateScore(10);
+    showFeedback('✅ آفرین! پاسخ درست بود (+۱۰ امتیاز)', true);
+  } else {
+    showFeedback(`❌ متأسفانه! پاسخ درست: «${QUIZ_QUESTIONS[currentStage - 14].options[correct]}»`, false);
+  }
+
+  markSolved(currentStage); // ==== NAV ====
+  setTimeout(() => startStage(currentStage + 1), 1800);
+}
+
+/* ============================================================
+   END SCREEN
+   ============================================================ */
+function showEndScreen() {
+  setStageBadge(`پایان بازی 🎊`);
+  setActiveNav('final');
+  renderProgress();
+
+  let stars;
+  if (score >= 600) stars = '⭐⭐⭐⭐⭐';
+  else if (score >= 450) stars = '⭐⭐⭐⭐';
+  else if (score >= 300) stars = '⭐⭐⭐';
+  else if (score >= 150) stars = '⭐⭐';
+  else stars = '⭐';
+
+  gameArea.innerHTML = `
+    <div class="end-screen">
+      <h2>🎉 شب یلدا مبارک! 🎉</h2>
+      <div class="stars">${stars}</div>
+      <p>امتیاز نهایی شما: <strong style="color:var(--gold-light); font-size:1.4rem;">${score}</strong></p>
+      <p style="font-size:0.95rem; opacity:0.8;">امیدواریم لحظات خوشی داشته باشید 🌙🍉</p>
+      <button class="btn gold" onclick="resetGame()">🔄 بازی مجدد</button>
+    </div>
+  `;
+  confetti();
+}
+
+function resetGame() {
+  currentStage = 0;
+  score = 0;
+  scoreEl.textContent = '0';
+  solvedStages.clear(); // ==== NAV ====
+  clearFeedback();
+  updateFinalButton();
+  startStage(0);
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+renderProgress();
+bindNav();         // ==== NAV ====
+updateFinalButton(); // ==== NAV ====
+startStage(0);
+
+window.resetGame = resetGame;
+</script>
+</body>
+</html>
